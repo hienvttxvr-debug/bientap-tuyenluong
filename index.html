@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biên Tập TTS Bản Tin Tuyến Luồng (Việt - Anh) &amp; Vbee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --accent: #008080;
+      --accent-hover: #006666;
+      --en-primary: #1d4ed8;
+      --en-hover: #1e40af;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --border: #d0d9e2;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px 20px 28px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, #0f4c81 0%, #155e75 100%);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 10px rgba(15, 76, 129, 0.15);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    header span {
+      font-size: 0.84rem;
+      opacity: 0.92;
+      display: block;
+      margin-top: 2px;
+    }
+    /* Thanh Upload BM02 */
+    .upload-bar {
+      background: #ffffff;
+      border: 1.5px dashed #60a5fa;
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .upload-bar.dragover {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+    .upload-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .upload-info strong {
+      color: var(--primary);
+      font-size: 0.94rem;
+    }
+    .upload-info small {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .upload-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .upload-status {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #0f4c81;
+    }
+    /* Grid 2 cột song song: Trái Tiếng Việt - Phải Tiếng Anh */
+    .lang-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .lang-grid {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 12px;
+      }
+    }
+    .lang-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .card.vi-card {
+      border-top: 4px solid var(--primary);
+    }
+    .card.en-card {
+      border-top: 4px solid var(--en-primary);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .en-card .card-header h2 {
+      color: var(--en-primary);
+    }
+    .lang-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+    .en-card .lang-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      resize: vertical;
+      background: #fafcff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.1);
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      align-items: center;
+    }
+    button, .btn-label {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    button:hover, .btn-label:hover {
+      background: var(--primary-hover);
+    }
+    button:active, .btn-label:active {
+      transform: scale(0.98);
+    }
+    button.en-btn {
+      background: var(--en-primary);
+    }
+    button.en-btn:hover {
+      background: var(--en-hover);
+    }
+    button.secondary {
+      background: #475569;
+    }
+    button.secondary:hover {
+      background: #334155;
+    }
+    button.outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+    button.outline:hover {
+      background: #eef4fa;
+    }
+    button.outline-en {
+      background: transparent;
+      border: 1px solid var(--en-primary);
+      color: var(--en-primary);
+    }
+    button.outline-en:hover {
+      background: #eff6ff;
+    }
+    .vbee-panel {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .vbee-panel summary {
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    .en-card .vbee-panel summary {
+      color: var(--en-primary);
+    }
+    .vbee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) {
+      .vbee-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+    audio {
+      width: 100%;
+      margin-top: 10px;
+      height: 38px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>BIÊN TẬP TTS BẢN TIN TUYẾN LUỒNG (TIẾNG VIỆT &amp; TIẾNG ANH)</h1>
+      <span>Tự động tách 3 tuyến Vũng Tàu – Côn Đảo, Trần Đề – Côn Đảo, Cần Thơ – Côn Đảo và kết nối thu âm Vbee AI</span>
+    </div>
+  </header>
+
+  <!-- Thanh nạp file BM02 Tuyến HCMR (.docx) -->
+  <div class="upload-bar" id="bm02DropZone">
+    <div class="upload-info">
+      <strong>📂 Nạp file BM02 Tuyến (HCMR .docx):</strong>
+      <small>Kéo thả hoặc chọn file Word (.docx) để tự động tách phần Tiếng Việt (trái) và phần Tiếng Anh (phải)</small>
+    </div>
+    <div class="upload-actions">
+      <span class="upload-status" id="bm02UploadStatus"></span>
+      <input type="file" id="bm02FileInput" accept=".docx" style="display:none;" />
+      <label for="bm02FileInput" class="btn-label">📄 Chọn file BM02 (.docx)</label>
+    </div>
+  </div>
+
+  <!-- 2 Khung song song: Trái Tiếng Việt | Phải Tiếng Anh -->
+  <div class="lang-grid">
+    <!-- ==================== CỘT TRÁI: TIẾNG VIỆT ==================== -->
+    <div class="lang-col">
+      <!-- Khung trên: Nguồn Tiếng Việt -->
+      <div class="card vi-card">
+        <div class="card-header">
+          <h2>1. Bản tin gốc — Tiếng Việt</h2>
+          <span class="lang-badge">TIẾNG VIỆT</span>
+        </div>
+        <textarea id="rawInputVi" rows="12" placeholder="Dán bản tin dự báo hải văn tuyến luồng Tiếng Việt (hoặc upload BM02 .docx ở trên để tự tách)..."></textarea>
+        <div class="btn-row">
+          <button onclick="processVietnameseBulletin()">⚡ Lọc và biên tập TTS Tuyến Luồng Tiếng Việt</button>
+          <button class="outline" onclick="pasteTo('rawInputVi', processVietnameseBulletin, 'vbeeStatusVi')">📋 Dán nhanh</button>
+          <button class="secondary" onclick="clearLang('Vi')">🗑️ Xóa</button>
+        </div>
+      </div>
+
+      <!-- Khung dưới: Kết quả TTS & Vbee Tiếng Việt -->
+      <div class="card vi-card">
+        <div class="card-header">
+          <h2>2. Kết quả TTS Tuyến Luồng — Tiếng Việt</h2>
+          <span class="lang-badge">3 TUYẾN QUY ĐỊNH</span>
+        </div>
+        <textarea id="ttsOutputVi" rows="13" placeholder="Nội dung 3 tuyến luồng Tiếng Việt chuẩn đọc TTS sẽ hiển thị tại đây..."></textarea>
+        <div class="btn-row">
+          <button onclick="synthesizeVbee('VI')">🔊 Xuất MP3 qua Vbee (Tiếng Việt)</button>
+        </div>
+
+        <details class="vbee-panel" open>
+          <summary>⚙️ Cấu hình Vbee API — Giọng Tiếng Việt</summary>
+          <div class="vbee-grid">
+            <div class="field">
+              <label>App ID (Vbee)</label>
+              <input type="text" id="vbeeAppIdVi" placeholder="Nhập App ID từ Vbee Studio" oninput="syncVbeeCreds('appId', this.value)" />
+            </div>
+            <div class="field">
+              <label>Access Token (Bearer Token)</label>
+              <input type="password" id="vbeeTokenVi" placeholder="Nhập Token Vbee" oninput="syncVbeeCreds('token', this.value)" />
+            </div>
+            <div class="field">
+              <label>Mã giọng đọc Tiếng Việt (Voice Code)</label>
+              <input type="text" id="vbeeVoiceVi" placeholder="VD: hn_female_ngochuyen_full_48k-fhg" onchange="saveSettings()" />
+            </div>
+            <div class="field">
+              <label>Tốc độ đọc (Speed Rate)</label>
+              <select id="vbeeSpeedVi" onchange="saveSettings()">
+                <option value="0.9">0.9 (Chậm rõ)</option>
+                <option value="0.95">0.95 (Hơi chậm)</option>
+                <option value="1.0" selected>1.0 (Chuẩn)</option>
+                <option value="1.05">1.05 (Hơi nhanh)</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="vbeeStatusVi"></div>
+          <audio id="audioPlayerVi" controls style="display:none;"></audio>
+        </details>
+      </div>
+    </div>
+
+    <!-- ==================== CỘT PHẢI: TIẾNG ANH ==================== -->
+    <div class="lang-col">
+      <!-- Khung trên: Nguồn Tiếng Anh -->
+      <div class="card en-card">
+        <div class="card-header">
+          <h2>1. Bản tin gốc — Tiếng Anh</h2>
+          <span class="lang-badge">ENGLISH</span>
+        </div>
+        <textarea id="rawInputEn" rows="12" placeholder="Dán bản tin dự báo tuyến luồng Tiếng Anh (hoặc upload BM02 .docx ở trên để tự tách)..."></textarea>
+        <div class="btn-row">
+          <button class="en-btn" onclick="processEnglishBulletin()">⚡ Lọc và biên tập TTS Tuyến Luồng Tiếng Anh</button>
+          <button class="outline-en" onclick="pasteTo('rawInputEn', processEnglishBulletin, 'vbeeStatusEn')">📋 Dán nhanh</button>
+          <button class="secondary" onclick="clearLang('En')">🗑️ Xóa</button>
+        </div>
+      </div>
+
+      <!-- Khung dưới: Kết quả TTS & Vbee Tiếng Anh -->
+      <div class="card en-card">
+        <div class="card-header">
+          <h2>2. Kết quả TTS Tuyến Luồng — Tiếng Anh</h2>
+          <span class="lang-badge">3 ROUTES + OUT</span>
+        </div>
+        <textarea id="ttsOutputEn" rows="13" placeholder="Nội dung 3 tuyến luồng Tiếng Anh chuẩn đọc TTS (kèm Listen for... và Out.) sẽ hiển thị tại đây..."></textarea>
+        <div class="btn-row">
+          <button class="en-btn" onclick="synthesizeVbee('EN')">🔊 Xuất MP3 qua Vbee (Tiếng Anh)</button>
+        </div>
+
+        <details class="vbee-panel" open>
+          <summary>⚙️ Cấu hình Vbee API — Giọng Tiếng Anh</summary>
+          <div class="vbee-grid">
+            <div class="field">
+              <label>App ID (Vbee)</label>
+              <input type="text" id="vbeeAppIdEn" placeholder="Tự đồng bộ theo App ID" oninput="syncVbeeCreds('appId', this.value)" />
+            </div>
+            <div class="field">
+              <label>Access Token (Bearer Token)</label>
+              <input type="password" id="vbeeTokenEn" placeholder="Tự đồng bộ theo Token" oninput="syncVbeeCreds('token', this.value)" />
+            </div>
+            <div class="field">
+              <label>Mã giọng đọc Tiếng Anh (Voice Code)</label>
+              <input type="text" id="vbeeVoiceEn" placeholder="Nhập mã giọng Tiếng Anh Vbee" onchange="saveSettings()" />
+            </div>
+            <div class="field">
+              <label>Tốc độ đọc (Speed Rate)</label>
+              <select id="vbeeSpeedEn" onchange="saveSettings()">
+                <option value="0.9">0.9 (Slow)</option>
+                <option value="0.95">0.95 (Slightly slow)</option>
+                <option value="1.0" selected>1.0 (Normal)</option>
+                <option value="1.05">1.05 (Slightly fast)</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="vbeeStatusEn"></div>
+          <audio id="audioPlayerEn" controls style="display:none;"></audio>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ================= KHÔI PHỤC & ĐỒNG BỘ CẤU HÌNH VBEE =================
+  window.onload = () => {
+    const appId = localStorage.getItem('vbeeAppId') || '';
+    const token = localStorage.getItem('vbeeToken') || '';
+    const voiceVi = localStorage.getItem('vbeeVoiceVi') || localStorage.getItem('vbeeVoice') || '';
+    const voiceEn = localStorage.getItem('vbeeVoiceEn') || '';
+    const speedVi = localStorage.getItem('vbeeSpeedVi') || localStorage.getItem('vbeeSpeed') || '1.0';
+    const speedEn = localStorage.getItem('vbeeSpeedEn') || '1.0';
+
+    document.getElementById('vbeeAppIdVi').value = appId;
+    document.getElementById('vbeeAppIdEn').value = appId;
+    document.getElementById('vbeeTokenVi').value = token;
+    document.getElementById('vbeeTokenEn').value = token;
+    document.getElementById('vbeeVoiceVi').value = voiceVi;
+    document.getElementById('vbeeVoiceEn').value = voiceEn;
+    document.getElementById('vbeeSpeedVi').value = speedVi;
+    document.getElementById('vbeeSpeedEn').value = speedEn;
+  };
+
+  function syncVbeeCreds(type, val) {
+    const cleanVal = val.trim();
+    if (type === 'appId') {
+      document.getElementById('vbeeAppIdVi').value = val;
+      document.getElementById('vbeeAppIdEn').value = val;
+      localStorage.setItem('vbeeAppId', cleanVal);
+    } else if (type === 'token') {
+      document.getElementById('vbeeTokenVi').value = val;
+      document.getElementById('vbeeTokenEn').value = val;
+      localStorage.setItem('vbeeToken', cleanVal);
+    }
+  }
+
+  function saveSettings() {
+    localStorage.setItem('vbeeAppId', document.getElementById('vbeeAppIdVi').value.trim());
+    localStorage.setItem('vbeeToken', document.getElementById('vbeeTokenVi').value.trim());
+    localStorage.setItem('vbeeVoiceVi', document.getElementById('vbeeVoiceVi').value.trim());
+    localStorage.setItem('vbeeVoiceEn', document.getElementById('vbeeVoiceEn').value.trim());
+    localStorage.setItem('vbeeSpeedVi', document.getElementById('vbeeSpeedVi').value);
+    localStorage.setItem('vbeeSpeedEn', document.getElementById('vbeeSpeedEn').value);
+  }
+
+  function showStatus(statusId, msg, color = '#0f4c81') {
+    const st = document.getElementById(statusId);
+    if (!st) return;
+    st.style.color = color;
+    st.innerHTML = msg;
+  }
+
+  async function pasteTo(inputId, callback, statusId) {
+    try {
+      const text = await navigator.clipboard.readText();
+      document.getElementById(inputId).value = text;
+      callback();
+    } catch (e) {
+      showStatus(statusId, '⚠️ Trình duyệt hạn chế đọc Clipboard tự động. Vui lòng nhấn Ctrl+V vào ô nhập liệu.', '#b45309');
+      document.getElementById(inputId).focus();
+    }
+  }
+
+  function clearLang(suffix) {
+    document.getElementById('rawInput' + suffix).value = '';
+    document.getElementById('ttsOutput' + suffix).value = '';
+    document.getElementById('vbeeStatus' + suffix).textContent = '';
+    const audioEl = document.getElementById('audioPlayer' + suffix);
+    if (audioEl) {
+      audioEl.style.display = 'none';
+      audioEl.removeAttribute('src');
+    }
+  }
+
+  // ================= NẠP & TÁCH FILE BM02 (.DOCX) =================
+  const dropZone = document.getElementById('bm02DropZone');
+  const fileInput = document.getElementById('bm02FileInput');
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) handleBm02File(e.target.files[0]);
+    e.target.value = '';
+  });
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleBm02File(e.dataTransfer.files[0]);
+    }
+  });
+
+  function extractVietnameseSection(fullText) {
+    const cleaned = fullText.replace(/\r\n/g, '\n').replace(/\u00A0/g, ' ');
+    const startRegex = /BẢN\s+TIN\s+DỰ\s+BÁO\s+HẢI\s+VĂN\s*(?:\(\s*TUYẾN\s+LUỒNG\s*\)\s*)?THỜI\s+HẠN\s+ĐẾN\s+BA\s+NGÀY\s*\(\s*TUYẾN\s+VẬN\s+TẢI\s+TỪ\s+BỜ\s+RA\s+ĐẢO\s*\)/i;
+    const startMatch = startRegex.exec(cleaned);
+    if (!startMatch) return cleaned;
+
+    const fromStart = cleaned.slice(startMatch.index);
+    const endRegex = /BẢN\s+TIN\s+DO\s+TRUNG\s+TÂM\s+DỰ\s+BÁO\s+KHÍ\s+TƯỢNG\s+THỦY\s+VĂN\s+QUỐC\s+GIA\s+CUNG\s+CẤP[^\n.]*\.?/i;
+    const endMatch = endRegex.exec(fromStart);
+    return endMatch ? fromStart.slice(0, endMatch.index + endMatch[0].length) : fromStart;
+  }
+
+  function extractEnglishSection(fullText) {
+    const cleaned = fullText.replace(/\r\n/g, '\n').replace(/\u00A0/g, ' ');
+    const startRegex = /MARINE\s+WEATHER\s+FORECAST\s+FOR\s+TRAF{1,2}IC\s+LANE\s+FROM\s+SHORE\s+TO\s+ISLAND\s+FOR\s+(?:THREE|3)\s+DAYS/i;
+    const startMatch = startRegex.exec(cleaned);
+    if (!startMatch) return cleaned;
+
+    const fromStart = cleaned.slice(startMatch.index);
+    const endRegex = /ISSUED\s+BY\s+THE\s+NATIONAL\s+HYDRO[-\s]*METEOROLOGICAL\s+SERVICE\s+OF\s+VIETNAM[^\n.]*\.?/i;
+    const endMatch = endRegex.exec(fromStart);
+    return endMatch ? fromStart.slice(0, endMatch.index + endMatch[0].length) : fromStart;
+  }
+
+  async function handleBm02File(file) {
+    const st = document.getElementById('bm02UploadStatus');
+    if (!/\.docx$/i.test(file.name)) {
+      st.style.color = '#b91c1c';
+      st.textContent = '⚠️ Vui lòng chọn file Word định dạng .docx';
+      return;
+    }
+    if (typeof mammoth === 'undefined') {
+      st.style.color = '#b91c1c';
+      st.textContent = '⚠️ Chưa tải được thư viện đọc .docx (kiểm tra mạng Internet).';
+      return;
+    }
+
+    st.style.color = '#0f4c81';
+    st.textContent = `⏳ Đang đọc ${file.name}...`;
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      const rawText = (result.value || '').replace(/\r\n/g, '\n').replace(/\u00A0/g, ' ').trim();
+
+      const viSection = extractVietnameseSection(rawText);
+      const enSection = extractEnglishSection(rawText);
+
+      document.getElementById('rawInputVi').value = viSection;
+      document.getElementById('rawInputEn').value = enSection;
+
+      processVietnameseBulletin();
+      processEnglishBulletin();
+
+      st.style.color = '#166534';
+      st.textContent = `✅ Đã nạp & tách 2 ngôn ngữ từ ${file.name}`;
+    } catch (err) {
+      st.style.color = '#b91c1c';
+      st.textContent = `❌ Không đọc được file .docx: ${err.message || err}`;
+    }
+  }
+
+  // ================= CHUẨN HÓA CHỮ THƯỜNG CHO VBEE =================
+  function formatLowercaseForVbee(str, isEnglish = false) {
+    let res = str.toLowerCase();
+    res = res.replace(/(^|\n|\.\s+)([a-zăâđêôơưà-ỹ])/g, (_, prefix, ch) => prefix + ch.toUpperCase());
+
+    if (!isEnglish) {
+      const properNounsVi = [
+        ['vũng tàu', 'Vũng Tàu'],
+        ['côn đảo', 'Côn Đảo'],
+        ['trần đề', 'Trần Đề'],
+        ['cần thơ', 'Cần Thơ'],
+        ['hồ chí minh', 'Hồ Chí Minh']
+      ];
+      for (const [low, cap] of properNounsVi) {
+        res = res.replace(new RegExp(low, 'g'), cap);
+      }
+    } else {
+      const properNounsEn = [
+        ['vung tau', 'Vung Tau'],
+        ['con dao', 'Con Dao'],
+        ['tran de', 'Tran De'],
+        ['can tho', 'Can Tho'],
+        ['ho chi minh', 'Ho Chi Minh'],
+        ['national hydro-meteorological service of vietnam', 'National Hydro-Meteorological Service of Vietnam'],
+        ['vietnam', 'Vietnam']
+      ];
+      for (const [low, cap] of properNounsEn) {
+        res = res.replace(new RegExp(low, 'g'), cap);
+      }
+    }
+    return res;
+  }
+
+  // ================= BỘ ĐỌC SỐ & CHUẨN HÓA TIẾNG VIỆT =================
+  const DIGITS_VI = ['KHÔNG', 'MỘT', 'HAI', 'BA', 'BỐN', 'NĂM', 'SÁU', 'BẢY', 'TÁM', 'CHÍN'];
+
+  function readTwoDigitsVi(n, isDecimalPart = false) {
+    n = parseInt(n, 10);
+    if (n < 10) return isDecimalPart ? 'KHÔNG ' + DIGITS_VI[n] : DIGITS_VI[n];
+    const tens = Math.floor(n / 10);
+    const units = n % 10;
+    if (tens === 1) {
+      if (units === 0) return 'MƯỜI';
+      if (units === 5) return 'MƯỜI LĂM';
+      return 'MƯỜI ' + DIGITS_VI[units];
+    }
+    let res = DIGITS_VI[tens] + ' MƯƠI';
+    if (units === 0) return res;
+    if (units === 1) return res + ' MỐT';
+    if (units === 4) return res + ' TƯ';
+    if (units === 5) return res + ' LĂM';
+    return res + ' ' + DIGITS_VI[units];
+  }
+
+  function readNumberVi(numStr) {
+    numStr = numStr.replace(',', '.').trim();
+    let prefix = '';
+    if (numStr.startsWith('-')) {
+      prefix = 'ÂM ';
+      numStr = numStr.slice(1);
+    }
+    if (!numStr.includes('.')) {
+      const val = parseInt(numStr, 10);
+      if (isNaN(val)) return numStr;
+      return prefix + readTwoDigitsVi(val);
+    }
+    const [intPart, decPart] = numStr.split('.');
+    const intText = readTwoDigitsVi(parseInt(intPart, 10));
+    let decText = '';
+    if (decPart.length === 1) {
+      decText = DIGITS_VI[parseInt(decPart, 10)];
+    } else if (decPart.length === 2) {
+      if (decPart === '00') decText = 'KHÔNG';
+      else if (decPart[0] === '0') decText = 'KHÔNG ' + DIGITS_VI[parseInt(decPart[1], 10)];
+      else decText = readTwoDigitsVi(parseInt(decPart, 10));
+    } else {
+      decText = decPart.split('').map(d => DIGITS_VI[parseInt(d, 10)]).join(' ');
+    }
+    return prefix + intText + ' PHẨY ' + decText;
+  }
+
+  function readTimeVi(hh, mm) {
+    const hNum = parseInt(hh, 10);
+    const mNum = parseInt(mm, 10);
+    const hText = hNum < 10 ? 'KHÔNG ' + DIGITS_VI[hNum] : readTwoDigitsVi(hNum);
+    let mText = '';
+    if (mNum === 0) mText = 'KHÔNG KHÔNG';
+    else if (mNum < 10) mText = 'KHÔNG ' + DIGITS_VI[mNum];
+    else mText = readTwoDigitsVi(mNum);
+    return `${hText} GIỜ ${mText} PHÚT`;
+  }
+
+  function normalizeVietnameseRoute(block) {
+    let text = block.toUpperCase();
+    text = text.replace(/\bTP\.\s*HỒ CHÍ MINH/g, 'THÀNH PHỐ HỒ CHÍ MINH');
+    text = text.replace(/\bTP\s+HỒ CHÍ MINH/g, 'THÀNH PHỐ HỒ CHÍ MINH');
+    text = text.replace(/TẦM NHÌN XA TRÊN\s*10\s*KM/g, 'TẦM NHÌN XA TRÊN MƯỜI KI LÔ MÉT');
+    text = text.replace(/(\d+)\s*KM\b/g, (_, n) => `${readNumberVi(n)} KI LÔ MÉT`);
+
+    text = text.replace(/CẤP\s*(\d+)\s*[-–]\s*(\d+)/g, (_, c1, c2) => {
+      return `CẤP ${readNumberVi(c1)} CẤP ${readNumberVi(c2)}`;
+    });
+
+    text = text.replace(/(GIÓ(?:\s+(?:ĐÔNG|TÂY|NAM|BẮC))+)\s+(\d+)\s*[-–]\s*(\d+)/g, (_, wind, c1, c2) => {
+      return `${wind} CẤP ${readNumberVi(c1)} CẤP ${readNumberVi(c2)}`;
+    });
+    text = text.replace(/(GIÓ(?:\s+(?:ĐÔNG|TÂY|NAM|BẮC))+)\s+(\d+)\b/g, (_, wind, c1) => {
+      return `${wind} CẤP ${readNumberVi(c1)}`;
+    });
+
+    text = text.replace(/CẤP\s*(\d+)\b/g, (_, c1) => {
+      return `CẤP ${readNumberVi(c1)}`;
+    });
+
+    text = text.replace(/SÓNG CAO\s*(?:TỪ\s*)?(\d+[.,]\d+|\d+)\s*[-–]\s*(\d+[.,]\d+|\d+)\s*M\b/g, (_, s1, s2) => {
+      return `SÓNG CAO ${readNumberVi(s1)} ĐẾN ${readNumberVi(s2)} MÉT`;
+    });
+
+    text = text.replace(/(-?\d+[.,]\d+|-?\d+)\s*M\b/g, (_, m) => `${readNumberVi(m)} MÉT`);
+    text = text.replace(/\b(\d{1,2})H(\d{2})\b/g, (_, hh, mm) => readTimeVi(hh, mm));
+    text = text.replace(/\b(\d+)\s*H\b/g, (_, h) => `${readNumberVi(h)} GIỜ`);
+
+    text = text.replace(/\b2\s*[-–]\s*3\s*NGÀY/g, 'HAI ĐẾN BA NGÀY');
+    text = text.replace(/NGÀY\s*(\d{1,2})\/(\d{1,2})/g, (_, d, m) => `NGÀY ${readNumberVi(d)} THÁNG ${readNumberVi(m)}`);
+
+    text = text.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+    text = text.replace(/^(TUYẾN [^\n:;]+)[:;]?/m, '$1;');
+    return text;
+  }
+
+  function processVietnameseBulletin() {
+    const raw = document.getElementById('rawInputVi').value.trim();
+    if (!raw) {
+      showStatus('vbeeStatusVi', '⚠️ Vui lòng dán bản tin Tiếng Việt hoặc nạp file BM02 (.docx).', '#b45309');
+      return;
+    }
+
+    const cleaned = extractVietnameseSection(raw);
+    const routePatterns = [
+      /TUYẾN\s*VŨNG\s*TÀU\s*[-–]\s*CÔN\s*ĐẢO/i,
+      /TUYẾN\s*TRẦN\s*ĐỀ\s*[-–]\s*CÔN\s*ĐẢO/i,
+      /TUYẾN\s*CẦN\s*THƠ\s*[-–]\s*CÔN\s*ĐẢO/i
+    ];
+
+    const sections = cleaned.split(/(?=TUYẾN\s+[A-ZÀ-Ỹ])/i);
+    const selected = [];
+    for (const pat of routePatterns) {
+      const found = sections.find(s => pat.test(s));
+      if (found) {
+        const trimmedSec = found.split(/BẢN\s+TIN\s+DO\s+TRUNG\s+TÂM/i)[0];
+        selected.push(normalizeVietnameseRoute(trimmedSec));
+      }
+    }
+
+    if (selected.length === 0) {
+      document.getElementById('ttsOutputVi').value = 'Không tìm thấy 3 tuyến Vũng Tàu - Côn Đảo, Trần Đề - Côn Đảo, Cần Thơ - Côn Đảo trong bản tin Tiếng Việt.';
+      showStatus('vbeeStatusVi', '⚠️ Không tìm thấy 3 tuyến luồng Tiếng Việt.', '#b45309');
+      return;
+    }
+
+    const headerVi = 'TIẾP THEO MỜI CÁC ĐÀI TÀU NGHE BẢN TIN DỰ BÁO HẢI VĂN TUYẾN LUỒNG THỜI HẠN ĐẾN BA NGÀY (TUYẾN VẬN TẢI TỪ BỜ RA ĐẢO);\n\n';
+    const fullVi = headerVi + selected.join('\n\n');
+    document.getElementById('ttsOutputVi').value = formatLowercaseForVbee(fullVi, false);
+    showStatus('vbeeStatusVi', `✅ Đã lọc & biên tập ${selected.length} tuyến luồng Tiếng Việt!`, '#166534');
+  }
+
+  // ================= BỘ ĐỌC SỐ & CHUẨN HÓA TIẾNG ANH =================
+  const DIGITS_EN = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
+
+  function spellDigitsEn(str) {
+    return str.split('').map(ch => /\d/.test(ch) ? DIGITS_EN[parseInt(ch, 10)] : ch).join(' ');
+  }
+
+  function formatDecimalEn(numStr) {
+    numStr = numStr.replace(',', '.').trim();
+    if (!numStr.includes('.')) return numStr;
+    const [i, d] = numStr.split('.');
+    return `${i} DECIMAL ${spellDigitsEn(d)}`;
+  }
+
+  function normalizeEnglishRoute(block) {
+    let text = block.toUpperCase();
+    text = text.replace(/\bNE\b/g, 'NORTH EAST');
+    text = text.replace(/\bNW\b/g, 'NORTH WEST');
+    text = text.replace(/\bSE\b/g, 'SOUTH EAST');
+    text = text.replace(/\bSW\b/g, 'SOUTH WEST');
+
+    text = text.replace(/FORCE\s*(\d+)\s*[-–—−]\s*(\d+)/g, 'FORCE $1 TO $2');
+    text = text.replace(/((?:NORTH|SOUTH|EAST|WEST)(?:\s+(?:NORTH|SOUTH|EAST|WEST))?)\s*(\d+)\s*[-–—−]\s*(\d+)/g, '$1 FORCE $2 TO $3');
+    text = text.replace(/GUST\s*(\d+)\s*[-–—−]\s*(\d+)/g, 'GUST $1 TO $2');
+
+    text = text.replace(/\bVIS\s+OVER\b/g, 'VISIBILITY OVER');
+    text = text.replace(/(\d+)\s*[-–—−]\s*(\d+)\s*KM\b/g, '$1 TO $2 KILOMETERS');
+    text = text.replace(/(\d+)\s*KM\b/g, '$1 KILOMETERS');
+
+    text = text.replace(/(\d+[.,]\d+|\d+)\s*[-–—−]\s*(\d+[.,]\d+|\d+)\s*M\b/g, (_, s1, s2) => {
+      return `${formatDecimalEn(s1)} TO ${formatDecimalEn(s2)} METER`;
+    });
+    text = text.replace(/(-?\d+[.,]\d+)\s*M\b/g, (_, m) => `${formatDecimalEn(m)} METER`);
+    text = text.replace(/\b(\d{4})\s*LT\b/g, (_, t) => `${spellDigitsEn(t)} LOCAL TIME`);
+    text = text.replace(/\b2\s*[-–—−]\s*3\s*DAYS\b/g, '2 TO 3 DAYS');
+
+    text = text.replace(
+      /^([A-Z\s]+?)\s*[-–—−]\s*([A-Z\s]+?)\s+TRAF{1,2}IC\s*LANE[,:;]?/m,
+      (_, fromPlace, toPlace) => `${fromPlace.replace(/\s+/g, ' ').trim()} - ${toPlace.replace(/\s+/g, ' ').trim()} TRAFFIC LANE;`
+    );
+
+    text = text.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+    return text;
+  }
+
+  function extractEnglishRouteBlock(fullText, fromRegex, toRegex) {
+    const startRegex = new RegExp(
+      `(?:^|[\\r\\n]+)\\s*(${fromRegex}\\s*[-–—−]\\s*${toRegex}\\s+TRAF{1,2}IC\\s*LANE[,:;]?)`,
+      'i'
+    );
+    const startMatch = startRegex.exec(fullText);
+    if (!startMatch) return null;
+
+    const startIndex = startMatch.index + startMatch[0].indexOf(startMatch[1]);
+    const restText = fullText.slice(startIndex + startMatch[1].length);
+
+    const endRegex = /(?:[\r\n]+)\s*(?:[A-Z][A-Z\s]{1,25}[-–—−]\s*[A-Z][A-Z\s]{1,25}\s+TRAF{1,2}IC\s*LANE|ISSUED\s+BY\b)/i;
+    const endMatch = endRegex.exec(restText);
+
+    const bodyText = endMatch ? restText.slice(0, endMatch.index) : restText;
+    return startMatch[1] + bodyText;
+  }
+
+  function processEnglishBulletin() {
+    const raw = document.getElementById('rawInputEn').value.trim();
+    if (!raw) {
+      showStatus('vbeeStatusEn', '⚠️ Vui lòng dán bản tin Tiếng Anh hoặc nạp file BM02 (.docx).', '#b45309');
+      return;
+    }
+
+    const cleaned = extractEnglishSection(raw);
+    const targetRoutes = [
+      { from: 'VUNG[\\s\\r\\n]+TAU', to: 'CON[\\s\\r\\n]+DAO' },
+      { from: 'TRAN[\\s\\r\\n]+DE', to: 'CON[\\s\\r\\n]+DAO' },
+      { from: 'CAN[\\s\\r\\n]+THO', to: 'CON[\\s\\r\\n]+DAO' }
+    ];
+
+    const selected = [];
+    for (const route of targetRoutes) {
+      const block = extractEnglishRouteBlock(cleaned, route.from, route.to);
+      if (block) {
+        selected.push(normalizeEnglishRoute(block));
+      }
+    }
+
+    if (selected.length === 0) {
+      document.getElementById('ttsOutputEn').value = 'Không tìm thấy 3 tuyến Vung Tau - Con Dao, Tran De - Con Dao, Can Tho - Con Dao trong bản tin Tiếng Anh.';
+      showStatus('vbeeStatusEn', '⚠️ Không tìm thấy 3 tuyến luồng Tiếng Anh.', '#b45309');
+      return;
+    }
+
+    const headerEn = 'LISTEN FOR\nMARINE WEATHER FORECAST FOR TRAFFIC LANE FROM SHORE TO ISLAND FOR THREE DAYS;\n\n';
+    const footerEn = '\n\nISSUED BY THE NATIONAL HYDRO-METEOROLOGICAL SERVICE OF VIETNAM. OUT.';
+    const fullEn = headerEn + selected.join('\n\n') + footerEn;
+    document.getElementById('ttsOutputEn').value = formatLowercaseForVbee(fullEn, true);
+    showStatus('vbeeStatusEn', `✅ Đã lọc & biên tập ${selected.length} tuyến luồng Tiếng Anh!`, '#166534');
+  }
+
+  // ================= KẾT NỐI VBEE STUDIO API (RIÊNG TỪNG NGÔN NGỮ) =================
+  async function synthesizeVbee(lang) {
+    const isEn = lang === 'EN';
+    const suffix = isEn ? 'En' : 'Vi';
+    const statusId = 'vbeeStatus' + suffix;
+    const text = document.getElementById('ttsOutput' + suffix).value.trim();
+    const appId = document.getElementById('vbeeAppId' + suffix).value.trim();
+    const token = document.getElementById('vbeeToken' + suffix).value.trim().replace(/^Bearer\s+/i, '');
+    const voiceCode = document.getElementById('vbeeVoice' + suffix).value.trim();
+    const speedRate = parseFloat(document.getElementById('vbeeSpeed' + suffix).value) || 1.0;
+    const audioEl = document.getElementById('audioPlayer' + suffix);
+
+    if (!text) {
+      showStatus(statusId, `⚠️ Chưa có nội dung Script ${isEn ? 'Tiếng Anh' : 'Tiếng Việt'} để đọc.`, '#b45309');
+      return;
+    }
+    if (!appId || !token || !voiceCode) {
+      showStatus(statusId, `⚠️ Vui lòng nhập đủ App ID, Access Token và Mã giọng đọc ${isEn ? 'Tiếng Anh' : 'Tiếng Việt'}.`, '#b91c1c');
+      return;
+    }
+
+    saveSettings();
+    showStatus(statusId, `⏳ Đang gửi yêu cầu tạo giọng ${isEn ? 'Tiếng Anh' : 'Tiếng Việt'} sang Vbee...`, '#0f4c81');
+    audioEl.style.display = 'none';
+
+    try {
+      let requestId = '';
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const resp = await fetch('https://vbee.vn/api/v1/tts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            app_id: appId,
+            response_type: 'indirect',
+            callback_url: 'https://example.com/callback',
+            input_text: text,
+            voice_code: voiceCode,
+            audio_type: 'mp3',
+            bitrate: 128,
+            speed_rate: speedRate
+          })
+        });
+
+        let data = {};
+        try { data = await resp.json(); } catch (_) {}
+
+        if (resp.ok && data.result && data.result.request_id) {
+          requestId = data.result.request_id;
+          break;
+        }
+        if ((resp.status >= 500 || resp.status === 429) && attempt < 3) {
+          showStatus(statusId, `⏳ Vbee đang bận (${resp.status}), tự động thử lại lần ${attempt}/3...`, '#b45309');
+          await new Promise(r => setTimeout(r, 1500 * attempt));
+          continue;
+        }
+        throw new Error(data.message || data.error_message || `HTTP ${resp.status} — Lỗi xác thực, sai Voice Code hoặc hết ký tự Vbee`);
+      }
+
+      showStatus(statusId, `⏳ Vbee đang tổng hợp âm thanh ${isEn ? 'Tiếng Anh' : 'Tiếng Việt'} (chờ tối đa 150 giây)...`, '#0f4c81');
+
+      let netErrCount = 0;
+      for (let i = 0; i < 60; i++) {
+        await new Promise(r => setTimeout(r, 2500));
+        try {
+          const checkResp = await fetch(`https://vbee.vn/api/v1/tts/${requestId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (!checkResp.ok) {
+            if (checkResp.status >= 500 || checkResp.status === 429) { netErrCount++; continue; }
+            throw new Error(`HTTP ${checkResp.status} khi kiểm tra tiến độ Vbee`);
+          }
+          netErrCount = 0;
+          const checkData = await checkResp.json();
+          const st = checkData?.result?.status;
+          if (st === 'SUCCESS' && checkData?.result?.audio_link) {
+            const mp3Url = checkData.result.audio_link;
+            audioEl.src = mp3Url;
+            audioEl.style.display = 'block';
+            audioEl.play().catch(() => {});
+            const dlName = isEn ? 'TuyenLuong_EN_TTS.mp3' : 'TuyenLuong_VI_TTS.mp3';
+            showStatus(statusId, `✅ Tạo file MP3 ${isEn ? 'Tiếng Anh' : 'Tiếng Việt'} thành công! <a href="${mp3Url}" download="${dlName}" target="_blank" rel="noopener">Tải MP3 về máy</a>`, '#166534');
+            return;
+          }
+          if (st === 'FAILURE' || st === 'ERROR') {
+            throw new Error(checkData?.result?.error_message || 'Vbee báo lỗi xử lý giọng đọc');
+          }
+        } catch (pollErr) {
+          if (pollErr.message && pollErr.message.startsWith('HTTP ')) throw pollErr;
+          netErrCount++;
+          if (netErrCount >= 5) throw pollErr;
+        }
+      }
+      throw new Error('Quá thời gian chờ 150 giây từ Vbee.');
+    } catch (err) {
+      const msg = err?.message || '';
+      const isCorsOrNet = /failed to fetch|networkerror|load failed|cors/i.test(msg);
+      if (isCorsOrNet) {
+        showStatus(statusId, '❌ Trình duyệt chặn CORS hoặc mất mạng (hãy chạy trang qua HTTPS trên GitHub Pages).', '#b91c1c');
+      } else {
+        showStatus(statusId, `❌ Lỗi Vbee API: ${msg}`, '#b91c1c');
+      }
+    }
+  }
+</script>
+</body>
+</html>
