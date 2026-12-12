@@ -365,15 +365,15 @@
           <div class="vbee-grid">
             <div class="field">
               <label>App ID (Vbee)</label>
-              <input type="text" id="vbeeAppIdVi" placeholder="Nhập App ID từ Vbee Studio" oninput="syncVbeeCreds('appId', this.value)" />
+              <input type="text" id="vbeeAppIdVi" value="122698c8-3004-4bd7-899d-d1809ee013c2" placeholder="Nhập App ID từ Vbee Studio" oninput="syncVbeeCreds('appId', this.value)" />
             </div>
             <div class="field">
               <label>Access Token (Bearer Token)</label>
-              <input type="password" id="vbeeTokenVi" placeholder="Nhập Token Vbee" oninput="syncVbeeCreds('token', this.value)" />
+              <input type="password" id="vbeeTokenVi" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" placeholder="Nhập Token Vbee" oninput="syncVbeeCreds('token', this.value)" />
             </div>
             <div class="field">
               <label>Mã giọng đọc Tiếng Việt (Voice Code)</label>
-              <input type="text" id="vbeeVoiceVi" placeholder="VD: hn_female_ngochuyen_full_48k-fhg" onchange="saveSettings()" />
+              <input type="text" id="vbeeVoiceVi" value="sg_female_tuongvy_call_44k-fhg" placeholder="VD: sg_female_tuongvy_call_44k-fhg" onchange="saveSettings()" />
             </div>
             <div class="field">
               <label>Tốc độ đọc (Speed Rate)</label>
@@ -423,15 +423,15 @@
           <div class="vbee-grid">
             <div class="field">
               <label>App ID (Vbee)</label>
-              <input type="text" id="vbeeAppIdEn" placeholder="Tự đồng bộ theo App ID" oninput="syncVbeeCreds('appId', this.value)" />
+              <input type="text" id="vbeeAppIdEn" value="122698c8-3004-4bd7-899d-d1809ee013c2" placeholder="Tự đồng bộ theo App ID" oninput="syncVbeeCreds('appId', this.value)" />
             </div>
             <div class="field">
               <label>Access Token (Bearer Token)</label>
-              <input type="password" id="vbeeTokenEn" placeholder="Tự đồng bộ theo Token" oninput="syncVbeeCreds('token', this.value)" />
+              <input type="password" id="vbeeTokenEn" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" placeholder="Tự đồng bộ theo Token" oninput="syncVbeeCreds('token', this.value)" />
             </div>
             <div class="field">
               <label>Mã giọng đọc Tiếng Anh (Voice Code)</label>
-              <input type="text" id="vbeeVoiceEn" placeholder="Nhập mã giọng Tiếng Anh Vbee" onchange="saveSettings()" />
+              <input type="text" id="vbeeVoiceEn" value="en-GB-Standard-N" placeholder="VD: en-GB-Standard-N" onchange="saveSettings()" />
             </div>
             <div class="field">
               <label>Tốc độ đọc (Speed Rate)</label>
@@ -453,11 +453,16 @@
 
 <script>
   // ================= KHÔI PHỤC & ĐỒNG BỘ CẤU HÌNH VBEE =================
+  const DEFAULT_VBEE_APP_ID = '122698c8-3004-4bd7-899d-d1809ee013c2';
+  const DEFAULT_VBEE_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc';
+  const DEFAULT_VBEE_VOICE_VI = 'sg_female_tuongvy_call_44k-fhg';
+  const DEFAULT_VBEE_VOICE_EN = 'en-GB-Standard-N';
+
   window.onload = () => {
-    const appId = localStorage.getItem('vbeeAppId') || '';
-    const token = localStorage.getItem('vbeeToken') || '';
-    const voiceVi = localStorage.getItem('vbeeVoiceVi') || localStorage.getItem('vbeeVoice') || '';
-    const voiceEn = localStorage.getItem('vbeeVoiceEn') || '';
+    const appId = localStorage.getItem('vbeeAppId') || DEFAULT_VBEE_APP_ID;
+    const token = localStorage.getItem('vbeeToken') || DEFAULT_VBEE_TOKEN;
+    const voiceVi = localStorage.getItem('vbeeVoiceVi') || localStorage.getItem('vbeeVoice') || DEFAULT_VBEE_VOICE_VI;
+    const voiceEn = localStorage.getItem('vbeeVoiceEn') || DEFAULT_VBEE_VOICE_EN;
     const speedVi = localStorage.getItem('vbeeSpeedVi') || localStorage.getItem('vbeeSpeed') || '1.0';
     const speedEn = localStorage.getItem('vbeeSpeedEn') || '1.0';
 
